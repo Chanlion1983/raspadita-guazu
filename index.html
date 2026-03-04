@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GuazuBet - Raspadita Digital</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background-color: #c30602;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 4cm 20px 20px;
+            overflow-x: hidden;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 460px;
+            width: 100%;
+        }
+
+        .logo {
+            width: 384px;
+            max-width: 72%;
+            margin-bottom: 0;
+            margin-top: -2cm;
+            filter: drop-shadow(0 0 24px rgba(255, 200, 0, 0.25));
+        }
+
+        h1 {
+            color: #ffe600;
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin-bottom: 0;
+            margin-top: calc(-20px + 1cm);
+            white-space: nowrap;
+            text-shadow: 0 0 24px rgba(255, 230, 0, 0.6);
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            margin-top: calc(-4px + 0.5cm);
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        /* ======= SCRATCH CARD ======= */
+        .scratch-card-wrapper {
+            position: relative;
+            width: 320px;
+            height: 200px;
+            margin: 1cm auto 10px;
+            border-radius: 18px;
+            box-shadow:
+                0 0 0 1px rgba(201, 162, 39, 0.6),
+                0 0 0 3px rgba(201, 162, 39, 0.15),
+                0 0 40px rgba(201, 162, 39, 0.2),
+                0 16px 48px rgba(0, 0, 0, 0.8);
+            overflow: hidden;
+            background: #0d0d0d;
+        }
+
+        .prize-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0d0d0d 0%, #161008 40%, #1a1200 60%, #0d0d0d 100%);
+            border-radius: 18px;
+        }
+
+        /* Subtle gold sheen lines on prize layer */
+        .prize-layer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                linear-gradient(105deg, transparent 40%, rgba(201,162,39,0.04) 50%, transparent 60%),
+                repeating-linear-gradient(0deg, transparent, transparent 18px, rgba(201,162,39,0.02) 18px, rgba(201,162,39,0.02) 19px);
+            border-radius: 18px;
+            pointer-events: none;
+        }
+
+        .prize-layer .prize-icon {
+            font-size: 2.8rem;
+            animation: bounceIcon 0.7s ease infinite alternate;
+            margin-bottom: 4px;
+            filter: drop-shadow(0 0 12px rgba(255,230,0,0.5));
+        }
+
+        .prize-layer .prize-text {
+            color: #ffe600;
+            font-size: 1.35rem;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(255, 230, 0, 0.7);
+            letter-spacing: 0.5px;
+        }
+
+        .prize-code-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            background: rgba(201, 162, 39, 0.08);
+            border: 1px solid rgba(201, 162, 39, 0.35);
+            border-radius: 8px;
+            padding: 6px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .prize-code-box:hover {
+            background: rgba(201, 162, 39, 0.16);
+            border-color: rgba(201, 162, 39, 0.6);
+        }
+
+        .prize-code-box:active {
+            transform: scale(0.97);
+        }
+
+        .prize-code-label {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .prize-code {
+            color: #ffe600;
+            font-size: 1.1rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-shadow: 0 0 10px rgba(255, 230, 0, 0.5);
+        }
+
+        .prize-copied {
+            color: #ffe600;
+            font-size: 0.65rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+            position: absolute;
+            bottom: 6px;
+        }
+
+        .prize-copied.show {
+            opacity: 1;
+        }
+
+        @keyframes bounceIcon {
+            to { transform: translateY(-7px) scale(1.06); }
+        }
+
+        .scratch-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 18px;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .scratch-canvas:active {
+            cursor: crosshair;
+        }
+
+        .scratch-instruction {
+            color: rgba(0, 0, 0, 0.45);
+            font-size: 0.88rem;
+            font-weight: 600;
+            font-size: 0.78rem;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+            transition: opacity 0.4s;
+        }
+
+        /* ======= REVEALED STATE ======= */
+        .revealed .scratch-canvas {
+            pointer-events: none;
+        }
+
+        @keyframes revealGlow {
+            0%   { box-shadow: 0 0 0 1px rgba(201,162,39,0.6), 0 0 0 3px rgba(201,162,39,0.15), 0 0 40px rgba(201,162,39,0.2), 0 16px 48px rgba(0,0,0,0.8); }
+            40%  { box-shadow: 0 0 0 1px rgba(255,230,0,0.9), 0 0 0 4px rgba(255,230,0,0.2), 0 0 80px rgba(255,230,0,0.4), 0 16px 48px rgba(0,0,0,0.8); }
+            100% { box-shadow: 0 0 0 1px rgba(201,162,39,0.6), 0 0 0 3px rgba(201,162,39,0.15), 0 0 40px rgba(201,162,39,0.2), 0 16px 48px rgba(0,0,0,0.8); }
+        }
+
+        .scratch-card-wrapper.revealed {
+            animation: revealGlow 2s ease;
+        }
+
+        /* ======= COUNTDOWN ======= */
+        .countdown-section {
+            display: none;
+            margin-bottom: 12px;
+        }
+
+        .countdown-section.show {
+            display: inline-flex;
+        }
+
+        .countdown-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(201, 162, 39, 0.07);
+            border: 1px solid rgba(201, 162, 39, 0.25);
+            border-radius: 50px;
+            padding: 10px 22px;
+        }
+
+        .countdown-icon {
+            font-size: 1.2rem;
+            animation: tickTock 1s ease infinite alternate;
+        }
+
+        @keyframes tickTock {
+            to { transform: rotate(12deg); }
+        }
+
+        .countdown-text {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .countdown-label {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 0.78rem;
+            letter-spacing: 0.5px;
+        }
+
+        .countdown-timer {
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #ffe600;
+            transition: color 0.5s;
+        }
+
+        .countdown-badge.urgent {
+            border-color: rgba(195, 6, 2, 0.5);
+            background: rgba(195, 6, 2, 0.08);
+        }
+
+        .countdown-badge.urgent .countdown-timer {
+            color: #ff4444;
+            animation: pulse 1s ease infinite;
+        }
+
+        @keyframes pulse {
+            50% { opacity: 0.6; }
+        }
+
+        /* ======= CTA BUTTON ======= */
+        .cta-btn {
+            display: inline-block;
+            background: linear-gradient(145deg, #ffe600, #c9a227);
+            color: #0a0a0a;
+            text-decoration: none;
+            padding: 15px 38px;
+            font-size: 1rem;
+            font-weight: 900;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 30px rgba(201, 162, 39, 0.4), 0 2px 0 rgba(255,255,255,0.1) inset;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            cursor: pointer;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(201, 162, 39, 0.55);
+            background: linear-gradient(145deg, #ffeд33, #ffe600);
+        }
+
+        .cta-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2.5s infinite;
+        }
+
+        @keyframes shimmer {
+            to { left: 100%; }
+        }
+
+        .promo-footer {
+            color: rgba(0, 0, 0, 0.5);
+            font-size: 0.9rem;
+            margin-top: 12px;
+            letter-spacing: 0.3px;
+        }
+
+        /* ======= CONFETTI ======= */
+        .confetti {
+            position: fixed;
+            top: -10px;
+            z-index: 101;
+            pointer-events: none;
+            animation: confettiFall 3s linear forwards;
+        }
+
+        @keyframes confettiFall {
+            to {
+                top: 110vh;
+                transform: rotate(720deg);
+            }
+        }
+
+        /* ======= SPARKLES ======= */
+        .sparkle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkleFade 0.8s ease forwards;
+            z-index: 10;
+        }
+
+        @keyframes sparkleFade {
+            0%   { opacity: 1; transform: scale(1.5); }
+            100% { opacity: 0; transform: scale(0); }
+        }
+
+        /* ======= RESPONSIVE ======= */
+        @media (max-width: 380px) {
+            .scratch-card-wrapper { width: 290px; height: 185px; }
+            h1 { font-size: 1.2rem; }
+            .cta-btn { padding: 13px 28px; font-size: 0.9rem; }
+        }
+
+        @media (min-width: 500px) {
+            .scratch-card-wrapper { width: 380px; height: 220px; }
+            .prize-layer .prize-icon { font-size: 3.2rem; }
+            .prize-layer .prize-text { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="Logo guazu con iplyc.png" alt="GuazuBet" class="logo">
+        <h1>¡Tenés un premio esperándote!</h1>
+        <p class="subtitle">Raspá la tarjeta y descubrí qué ganaste</p>
+
+        <div class="scratch-card-wrapper" id="scratchCard">
+            <div class="prize-layer">
+                <div class="prize-icon">🎰</div>
+                <div class="prize-text">¡50 Tiros Gratis!</div>
+                <div class="prize-code-box" onclick="copyCode()">
+                    <span class="prize-code-label">Código</span>
+                    <span class="prize-code">50tirosgratis</span>
+                </div>
+                <span class="prize-copied" id="copiedMsg2">¡Copiado!</span>
+            </div>
+            <canvas class="scratch-canvas" id="scratchCanvas"></canvas>
+        </div>
+
+        <p class="scratch-instruction" id="scratchHint">✦ Deslizá para raspar ✦</p>
+
+        <div style="margin-top: 6px; margin-bottom: 14px;">
+            <a href="https://guazubet.bet.ar/bonos" class="cta-btn">DEPOSITÁ Y ACREDITÁTELOS</a>
+        </div>
+
+        <div class="countdown-section" id="countdownSection">
+            <div class="countdown-badge" id="countdownBadge">
+                <span class="countdown-icon">⏳</span>
+                <div class="countdown-text">
+                    <span class="countdown-label">Expira en</span>
+                    <span class="countdown-timer" id="countdownTimer">24:00:00</span>
+                </div>
+            </div>
+        </div>
+
+        <p class="promo-footer">Promoción exclusiva · Sujeto a T&C</p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('scratchCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('scratchCard');
+        const hint = document.getElementById('scratchHint');
+        let isScratching = false;
+        let revealed = false;
+        let checkInterval = null;
+
+        // ── AUDIO ──────────────────────────────────────
+        let audioCtx = null;
+        let lastScratchPos = null;
+
+        function initAudio() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playScratchTick() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const dur = 0.03 + Math.random() * 0.02;
+            const bufLen = Math.ceil(audioCtx.sampleRate * 0.06);
+            const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) d[i] = (Math.random() * 2 - 1);
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 1200 + Math.random() * 800;
+            bp.Q.value = 2;
+            const gain = audioCtx.createGain();
+            const vol = 0.03 + Math.random() * 0.02;
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            src.connect(bp); bp.connect(gain); gain.connect(audioCtx.destination);
+            src.start(now); src.stop(now + dur);
+        }
+
+        function onScratchMove(pos) {
+            if (!audioCtx) return;
+            if (lastScratchPos) {
+                const dx = pos.x - lastScratchPos.x;
+                const dy = pos.y - lastScratchPos.y;
+                if (Math.sqrt(dx*dx + dy*dy) > 4) playScratchTick();
+            }
+            lastScratchPos = { x: pos.x, y: pos.y };
+        }
+
+        // ── CANVAS ─────────────────────────────────────
+        function initCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+            ctx.scale(dpr, dpr);
+            drawScratchSurface(rect.width, rect.height);
+        }
+
+        function drawScratchSurface(w, h) {
+            // Base: negro puro con leve gradiente
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0,   '#0a0a0a');
+            grad.addColorStop(0.5, '#151515');
+            grad.addColorStop(1,   '#0a0a0a');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Fine grain texture
+            for (let i = 0; i < 10000; i++) {
+                const x = Math.random() * w;
+                const y = Math.random() * h;
+                ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.025})`;
+                ctx.fillRect(x, y, 1, 1);
+            }
+
+            // Gold shimmer diagonal streak
+            const shimmer = ctx.createLinearGradient(0, 0, w, h);
+            shimmer.addColorStop(0,    'rgba(201,162,39,0)');
+            shimmer.addColorStop(0.45, 'rgba(201,162,39,0)');
+            shimmer.addColorStop(0.5,  'rgba(201,162,39,0.06)');
+            shimmer.addColorStop(0.55, 'rgba(201,162,39,0)');
+            shimmer.addColorStop(1,    'rgba(201,162,39,0)');
+            ctx.fillStyle = shimmer;
+            ctx.fillRect(0, 0, w, h);
+
+            // Gold sparkle dots
+            for (let i = 0; i < 40; i++) {
+                const x = Math.random() * w;
+                const y = Math.random() * h;
+                const r = Math.random() * 1.8 + 0.3;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 215, 0, ${Math.random() * 0.6 + 0.2})`;
+                ctx.fill();
+            }
+
+            // "RASPÁ ACÁ" text — gold
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Text glow
+            ctx.shadowColor = 'rgba(201,162,39,0.8)';
+            ctx.shadowBlur = 18;
+            ctx.font = "900 20px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+            const textGrad = ctx.createLinearGradient(w/2 - 70, 0, w/2 + 70, 0);
+            textGrad.addColorStop(0,   '#c9a227');
+            textGrad.addColorStop(0.4, '#ffe600');
+            textGrad.addColorStop(0.6, '#fff5b0');
+            textGrad.addColorStop(1,   '#c9a227');
+            ctx.fillStyle = textGrad;
+            ctx.fillText('✦  RASPÁ ACÁ  ✦', w / 2, h / 2 - 10);
+
+            ctx.shadowBlur = 0;
+            ctx.font = "500 11px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+            ctx.fillStyle = 'rgba(201, 162, 39, 0.5)';
+            ctx.letterSpacing = '6px';
+            ctx.fillText('▼  ▼  ▼', w / 2, h / 2 + 16);
+            ctx.restore();
+
+            // Gold border
+            ctx.strokeStyle = 'rgba(201, 162, 39, 0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            const rr = 18, bx = 1, by = 1, bw = w - 2, bh = h - 2;
+            ctx.moveTo(bx + rr, by);
+            ctx.lineTo(bx + bw - rr, by);
+            ctx.arcTo(bx + bw, by, bx + bw, by + rr, rr);
+            ctx.lineTo(bx + bw, by + bh - rr);
+            ctx.arcTo(bx + bw, by + bh, bx + bw - rr, by + bh, rr);
+            ctx.lineTo(bx + rr, by + bh);
+            ctx.arcTo(bx, by + bh, bx, by + bh - rr, rr);
+            ctx.lineTo(bx, by + rr);
+            ctx.arcTo(bx, by, bx + rr, by, rr);
+            ctx.closePath();
+            ctx.stroke();
+        }
+
+        // ── SCRATCH MECHANICS ─────────────────────────
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches ? e.touches[0] : e;
+            return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+        }
+
+        function scratch(pos) {
+            if (revealed) return;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+            onScratchMove(pos);
+            if (Math.random() > 0.65) createSparkle(pos.x, pos.y);
+        }
+
+        function createSparkle(x, y) {
+            const el = document.createElement('div');
+            el.className = 'sparkle';
+            const rect = wrapper.getBoundingClientRect();
+            el.style.left = (rect.left + x + (Math.random() * 24 - 12)) + 'px';
+            el.style.top  = (rect.top  + y + (Math.random() * 24 - 12)) + 'px';
+            const colors = ['#ffe600', '#c9a227', '#ffffff', '#fff5b0'];
+            el.style.background = colors[Math.floor(Math.random() * colors.length)];
+            const sz = (Math.random() * 4 + 2) + 'px';
+            el.style.width = sz; el.style.height = sz;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+
+        function checkScratchProgress() {
+            if (revealed) return;
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = imageData.data;
+            let transparent = 0;
+            const total = pixels.length / 4;
+            for (let i = 3; i < pixels.length; i += 4) {
+                if (pixels[i] === 0) transparent++;
+            }
+            if (transparent / total > 0.50) revealPrize();
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            initAudio(); isScratching = true;
+            scratch(getPos(e)); hint.style.opacity = '0';
+        });
+        canvas.addEventListener('mousemove', (e) => { if (isScratching) scratch(getPos(e)); });
+        canvas.addEventListener('mouseup', () => { isScratching = false; lastScratchPos = null; checkScratchProgress(); });
+        canvas.addEventListener('mouseleave', () => { if (isScratching) { isScratching = false; lastScratchPos = null; checkScratchProgress(); } });
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault(); initAudio(); isScratching = true;
+            scratch(getPos(e)); hint.style.opacity = '0';
+        }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (isScratching) scratch(getPos(e)); }, { passive: false });
+        canvas.addEventListener('touchend', (e) => { e.preventDefault(); isScratching = false; lastScratchPos = null; checkScratchProgress(); });
+
+        checkInterval = setInterval(() => { if (isScratching && !revealed) checkScratchProgress(); }, 500);
+
+        // ── REVEAL ─────────────────────────────────────
+        function revealPrize() {
+            if (revealed) return;
+            revealed = true;
+            clearInterval(checkInterval);
+
+            let opacity = 1;
+            const fadeOut = setInterval(() => {
+                opacity -= 0.05;
+                if (opacity <= 0) { clearInterval(fadeOut); canvas.style.display = 'none'; }
+                canvas.style.opacity = opacity;
+            }, 25);
+
+            wrapper.classList.add('revealed');
+            createConfetti();
+
+            setTimeout(() => {
+                setExpiry();
+                document.getElementById('countdownSection').classList.add('show');
+                startCountdown();
+            }, 600);
+        }
+
+        // ── CONFETTI ───────────────────────────────────
+        function createConfetti() {
+            const colors = ['#ffe600', '#c9a227', '#ffffff', '#c30602', '#fff5b0'];
+            for (let i = 0; i < 70; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'confetti';
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                    const sz = Math.random() * 10 + 5;
+                    el.style.width = sz + 'px'; el.style.height = sz + 'px';
+                    el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 4000);
+                }, i * 35);
+            }
+        }
+
+        // ── COUNTDOWN ──────────────────────────────────
+        const LS_KEY = 'guazubet_raspadita_expiry';
+
+        function setExpiry() {
+            const expiry = Date.now() + 24 * 60 * 60 * 1000;
+            localStorage.setItem(LS_KEY, expiry.toString());
+            return expiry;
+        }
+
+        function getExpiry() {
+            const stored = localStorage.getItem(LS_KEY);
+            if (stored) {
+                const expiry = parseInt(stored, 10);
+                if (expiry > Date.now()) return expiry;
+            }
+            return null;
+        }
+
+        function startCountdown() {
+            const expiry = getExpiry();
+            if (!expiry) return;
+            const timerEl = document.getElementById('countdownTimer');
+            const badgeEl = document.getElementById('countdownBadge');
+
+            function update() {
+                const remaining = expiry - Date.now();
+                if (remaining <= 0) {
+                    timerEl.textContent = '00:00:00';
+                    badgeEl.classList.add('urgent');
+                    return;
+                }
+                const h = Math.floor(remaining / 3600000);
+                const m = Math.floor((remaining % 3600000) / 60000);
+                const s = Math.floor((remaining % 60000) / 1000);
+                timerEl.textContent = String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+                if (remaining < 3600000) badgeEl.classList.add('urgent');
+                else badgeEl.classList.remove('urgent');
+                requestAnimationFrame(update);
+            }
+            update();
+        }
+
+        // ── COPY CODE ──────────────────────────────────
+        function copyCode() {
+            const code = '50tirosgratis';
+            const showCopied = () => {
+                const msg = document.getElementById('copiedMsg2');
+                msg.classList.add('show');
+                setTimeout(() => msg.classList.remove('show'), 2000);
+            };
+            navigator.clipboard.writeText(code).then(showCopied).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                document.execCommand('copy'); document.body.removeChild(ta);
+                showCopied();
+            });
+        }
+
+        // ── CHECK PREVIOUS STATE ───────────────────────
+        function checkPreviousState() {
+            const stored = localStorage.getItem(LS_KEY);
+            if (stored) {
+                const expiry = parseInt(stored, 10);
+                if (expiry > Date.now()) {
+                    revealed = true;
+                    canvas.style.display = 'none';
+                    hint.style.display = 'none';
+                    wrapper.classList.add('revealed');
+                    document.getElementById('countdownSection').classList.add('show');
+                    startCountdown();
+                }
+            }
+        }
+
+        // ── INIT ───────────────────────────────────────
+        initCanvas();
+        checkPreviousState();
+
+        window.addEventListener('resize', () => { if (!revealed) initCanvas(); });
+    </script>
+</body>
+</html>
